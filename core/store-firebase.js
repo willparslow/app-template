@@ -181,6 +181,11 @@ export async function firebaseStore({ onSaveError } = {}) {
     async newCode() { const code = makeCode(); await fs.setDoc(D('inviteCodes', code), { usedBy: null, createdAt: Date.now() }); return code; },
     deleteCode: (code) => fs.deleteDoc(D('inviteCodes', code)),
 
+    /* ---------- starter list (optional, app.starter) ---------- */
+    async starterInfo() { const s = await fs.getDoc(D('starter', 'current')); return s.exists() ? { updatedAt: s.data().updatedAt || 0, doc: s.data() } : null; },
+    async getStarter() { const s = await fs.getDoc(D('starter', 'current')); return s.exists() ? s.data() : null; },
+    publishStarter: (doc) => fs.setDoc(D('starter', 'current'), { ...doc, updatedAt: Date.now() }),
+
     /* ---------- personal spaces: invite links (joining: 'user-invites') ---------- */
     async getCodeInvite(code) { const s = await fs.getDoc(D('invites', code)); return s.exists() ? s.data() : null; },
     async makeInvite() {

@@ -60,6 +60,12 @@ service cloud.firestore {
       allow create, update: if isMe(uid) && request.resource.data.spaceId == uid;
     }
 
+    // ---- A starter list new spaces can copy (published by the admin; only if the app uses app.starter) ----
+    match /starter/{doc} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
     // ---- The app checks this to decide whether to show admin-only things ----
     match /admin/{doc} {
       allow read: if isAdmin();

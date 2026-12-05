@@ -38,6 +38,16 @@ The example in `app.js` is a small shared list. Replace it with your app.
 
 **Notifications** (`push`). Off by default. See below.
 
+## Optional hooks
+
+Beyond `newData`, `views` and `actions`, `startApp()` takes a few optional hooks (all documented at the top of `core/framework.js`):
+
+- `settings()`, `headerExtra()`, `subtitle()`, `logo(size)`: add to the Settings tab and header, or replace the logo.
+- `onData(S, prev)`: runs when a new copy of the data arrives (for "Sam just did X" toasts, or tidying old entries).
+- `messages: { invite(email, S), code(code) }`: the invite text people copy and send.
+- `starter`: lets the admin publish their own list for new spaces to start from, like Meal Planner's starter meals. Give it `label`, `describe(info)`, `adminHint` and `toDoc(S)`; `newData(me, { starter, wantsStarter })` then receives the published copy.
+- Text boxes and dropdowns with `data-action` run their action when changed, with the new value as the third argument.
+
 ## How data is saved (the same in every app)
 
 Each space is one Firestore document. The app listens to it, and changes it with small field updates:

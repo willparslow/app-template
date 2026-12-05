@@ -39,7 +39,7 @@ export function setPath(obj, path, v) {
 }
 
 /** Single-use codes like PLUM-7K2Q9: easy to read out, no 0/O or 1/I */
-export function makeCode(words = ['PLUM', 'FIG', 'PEAR', 'LIME', 'KIWI', 'MINT', 'SAGE', 'BEAN', 'CORN', 'LEEK', 'OAT', 'BAY']) {
+export function makeCode(words = APP.codeWords || ['PLUM', 'FIG', 'PEAR', 'LIME', 'KIWI', 'MINT', 'SAGE', 'BEAN', 'CORN', 'LEEK', 'OAT', 'BAY']) {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const r = crypto.getRandomValues(new Uint32Array(6));
   return `${words[r[0] % words.length]}-${[1, 2, 3, 4, 5].map((i) => chars[r[i] % chars.length]).join('')}`;

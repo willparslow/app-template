@@ -11,6 +11,7 @@ export const APP = {
   shortName: 'List',            // under the home-screen icon (also set in manifest.webmanifest)
   prefix: 'sl',                 // short, unique per app: keys on the phone are `${prefix}.something`
   adminName: 'Will',            // who hands out invite codes ("Ask Will for a code")
+  // codeWords: ['DUCK', 'SUDS'], // optional: words for invite codes (DUCK-7K2Q9). Short, at least 3 letters.
 
   // Who the data belongs to:
   //   'shared'   one document per group (family, house), people invited by email   → rules/shared.rules

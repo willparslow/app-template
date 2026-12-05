@@ -103,6 +103,10 @@ export function localStore() {
     async newCode() { const code = makeCode(); db.codes[code] = { usedBy: null, createdAt: Date.now() }; save(); return code; },
     async deleteCode(code) { delete db.codes[code]; save(); },
 
+    async starterInfo() { await later(); return db.starter ? { updatedAt: db.starter.updatedAt, doc: db.starter } : null; },
+    async getStarter() { await later(); return db.starter || null; },
+    async publishStarter(doc) { db.starter = { ...doc, updatedAt: Date.now() }; save(); },
+
     async getCodeInvite(code) { await later(); return db.codes[code] || null; },
     async makeInvite() { const code = makeCode().replace('-', ''); db.codes[code] = { by: user.uid, byName: user.name, usedBy: null, createdAt: Date.now() }; save(); return code; },
     async myInvites() { return Object.entries(db.codes).filter(([, c]) => c.by === user.uid).map(([code, c]) => ({ code, ...c })); },

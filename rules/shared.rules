@@ -90,6 +90,12 @@ service cloud.firestore {
         && isMemberOf(request.resource.data.spaceId);
     }
 
+    // ---- A starter list new spaces can copy (published by the admin; only if the app uses app.starter) ----
+    match /starter/{doc} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
     // ---- The app checks this to decide whether to show the Admin section ----
     match /admin/{doc} {
       allow read: if isAdmin();
