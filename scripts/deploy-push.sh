@@ -24,5 +24,11 @@ if ! deploy; then
   $FB login --no-localhost
   deploy
 fi
+
+# Each deploy stores a copy of the program; delete copies over a week old so storage stays in the free allowance
+REGION=$(node -e "console.log(require('./functions/config.js').REGION)")
+echo "Setting old copies to tidy themselves away…"
+$FB functions:artifacts:setpolicy --project "$PROJECT" --location "$REGION" --days 7 --force \
+  || echo "(Couldn't set the tidy-up; not a problem, it just means old copies are kept.)"
 echo
 echo "All done! Turn notifications on in the app: Settings → Notifications."
