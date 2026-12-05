@@ -1,0 +1,100 @@
+rules_version = '2';
+
+// Rules for APP.space = 'shared': one document per group, people join by email invite.
+// Paste the whole file into Firebase console → Firestore Database → Rules, with ADMIN_EMAIL
+// filled in (all lower case, keep the quotes), then Publish. The copy in the repo keeps the
+// placeholder on purpose, because the repo is public.
+//
+// If APP.collection isn't 'spaces', change the four places below that say spaces.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---- Switches: keep these in step with app.config.js ----
+    // true when APP.joining is 'open' (anyone signed in can start a group, no code needed)
+    function openSignup() { return false; }
+
+    function signedIn() {
+      return request.auth != null
+        && request.auth.token.email != null
+        && request.auth.token.email_verified == true;
+    }
+    function myEmail() { return request.auth.token.email.lower(); }
+    function isAdmin() { return signedIn() && myEmail() == 'ADMIN_EMAIL'; }
+    function spacePath(id) { return /databases/$(database)/documents/spaces/$(id); }
+    function isMemberOf(id) { return signedIn() && myEmail() in get(spacePath(id)).data.get('memberEmails', []); }
+    function codePath(code) { return /databases/$(database)/documents/inviteCodes/$(code); }
+    function invitePath(email) { return /databases/$(database)/documents/invites/$(email); }
+
+    // ---- The groups: one document each ----
+    match /spaces/{id} {
+      function members() { return resource.data.get('memberEmails', []); }
+      function isMember() { return signedIn() && myEmail() in members(); }
+
+      // Joining: you have an invite for this group and you only add yourself.
+      function isJoining() {
+        return signedIn()
+          && exists(invitePath(myEmail()))
+          && get(invitePath(myEmail())).data.spaceId == id
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberEmails', 'members', 'pendingInvites'])
+          && request.resource.data.memberEmails == members().concat([myEmail()]);
+      }
+
+      // Creating: you're the only member, and you're the admin, sign-up is open, or you use an
+      // unused invite code which is marked as used by this group in the same write.
+      function isCreating() {
+        let code = request.resource.data.get('createdWithCode', '');
+        return signedIn()
+          && request.resource.data.memberEmails == [myEmail()]
+          && (isAdmin() || openSignup()
+              || (code is string && code != ''
+                  && exists(codePath(code))
+                  && get(codePath(code)).data.usedBy == null
+                  && getAfter(codePath(code)).data.usedBy == id));
+      }
+
+      allow get: if isMember() || isAdmin();
+      allow list: if isAdmin() || (signedIn() && myEmail() in resource.data.memberEmails);
+      allow create: if isCreating();
+      allow update: if isMember() || isJoining();
+      allow delete: if isMember();
+    }
+
+    // ---- Email invites: one per invited email address ----
+    match /invites/{inviteEmail} {
+      allow get: if signedIn() && (myEmail() == inviteEmail || isMemberOf(resource.data.spaceId));
+      allow create: if signedIn()
+        && inviteEmail == inviteEmail.lower()
+        && isMemberOf(request.resource.data.spaceId);
+      allow delete: if signedIn() && (myEmail() == inviteEmail || isMemberOf(resource.data.spaceId));
+    }
+
+    // ---- Invite codes for new groups (made by the admin, each used once) ----
+    match /inviteCodes/{code} {
+      allow get: if signedIn();
+      allow list, create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        signedIn()
+        && resource.data.usedBy == null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usedBy', 'usedByName', 'usedAt'])
+        && request.resource.data.usedBy is string
+        && getAfter(spacePath(request.resource.data.usedBy)).data.createdWithCode == code
+        && getAfter(spacePath(request.resource.data.usedBy)).data.memberEmails == [myEmail()]);
+    }
+
+    // ---- Push notification addresses: one document per person, only they can read or change it ----
+    // (Harmless if notifications are off. The Cloud Function reads these with admin access.)
+    match /pushTokens/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.email == myEmail()
+        && isMemberOf(request.resource.data.spaceId);
+    }
+
+    // ---- The app checks this to decide whether to show the Admin section ----
+    match /admin/{doc} {
+      allow read: if isAdmin();
+    }
+
+    // ---- YOUR APP'S EXTRA COLLECTIONS go here (most apps need none) ----
+  }
+}

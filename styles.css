@@ -1,0 +1,16 @@
+/* This app's own look. core/base.css has the shared layout and components;
+   change the variables here first, then add styles for your own screens. */
+:root {
+  --accent: #1f3a5f;
+  --accent-soft: #e3ebf6;
+  --bg: #f4f6fa;
+}
+
+/* The example list */
+.add { display: flex; gap: 8px; }
+.add .btn { width: auto; }
+.item .tick { width: 28px; height: 28px; flex: none; border-radius: 50%; border: 2px solid var(--muted); background: #fff; }
+.item.done .tick { background: var(--ok); border-color: var(--ok); }
+.item.done .tick::after { content: "✓"; color: #fff; font-weight: 800; font-size: 15px; }
+.item.done .main { color: var(--muted); text-decoration: line-through; }
+.item .main small { text-decoration: none; }
