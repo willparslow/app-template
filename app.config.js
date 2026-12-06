@@ -18,6 +18,7 @@ export const APP = {
   //   'personal' one private document per person                                    → rules/personal.rules
   space: 'shared',
   spaceWord: 'list',            // what a space is called in the app: "family", "house", "list"…
+  // spaceWordPlural: 'lists',   // only needed when adding an s is wrong (family → families)
 
   // Who can start using it:
   //   shared:   'admin-codes' (new groups need a code from the admin) | 'open' (anyone signed in)
