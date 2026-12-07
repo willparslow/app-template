@@ -7,6 +7,7 @@ import { APP } from '../app.config.js';
 import { esc, ls, toast, appLink, keyOf, plural, isIphone } from './util.js';
 import { localStore } from './store-local.js';
 import { pushSettingsRow, pushSheetHTML, pushActions, pushIsOn } from './push.js';
+import { wireSwipes } from './swipe.js';
 
 const SHARED = APP.space === 'shared';
 const WORDS = APP.spaceWordPlural || `${APP.spaceWord}s`;   // e.g. 'families', set in app.config.js when adding s is wrong
@@ -576,6 +577,7 @@ function wireEvents() {
     if (!fn) return console.warn('No action called', name);
     Promise.resolve(fn(el, ev, data)).catch((e) => { console.error(e); toast(esc(e.friendly || e.message)); });
   };
+  wireSwipes(run);   // rows made with swipeable() from core/swipe.js
   const typed = (el) => ['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName);
   document.addEventListener('click', (ev) => {
     const el = ev.target.closest('[data-action]');

@@ -47,6 +47,7 @@ Beyond `newData`, `views` and `actions`, `startApp()` takes a few optional hooks
 - `messages: { invite(email, S), code(code) }`: the invite text people copy and send.
 - `starter`: lets the admin publish their own list for new spaces to start from, like Meal Planner's starter meals. Give it `label`, `describe(info)`, `adminHint` and `toDoc(S)`; `newData(me, { starter, wantsStarter })` then receives the published copy.
 - Text boxes and dropdowns with `data-action` run their action when changed, with the new value as the third argument.
+- **Swipeable rows**: wrap a row with `swipeable(rowHTML, { id, right, left })` from `core/swipe.js`, like Mail and Gmail. Swiping left-to-right runs `right.action`, right-to-left runs `left.action` (each `{ action, label, icon, color, away }`; `away: true` slides the row off first, for things that leave the list). The row still works as a normal tap, and up-and-down scrolling is untouched. Scrubber Duckies uses it for "done" and "not needed today".
 
 ## How data is saved (the same in every app)
 

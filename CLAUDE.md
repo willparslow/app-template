@@ -21,6 +21,7 @@ These apps are plain ES modules served as static files from GitHub Pages. No bui
 
 - Views and sheets return HTML strings. Escape every bit of user data with `esc()`.
 - Buttons and forms use `data-action="name"`; handlers live in the `actions` object passed to `startApp()`. Forms get their values as the third argument.
+- For rows people act on again and again (tick off, skip, archive), offer a swipe with `swipeable()` from `core/swipe.js` as well as the tap, never instead of it.
 - Use the existing classes in `core/base.css` (`card`, `row`, `btn primary|secondary|ghost|danger`, `field`, `sec`, `hint`) before adding new ones. Theme with the CSS variables in `styles.css`.
 - Writing style in the app: plain, friendly British English, short sentences, no jargon ("No signal" not "Network error").
 
